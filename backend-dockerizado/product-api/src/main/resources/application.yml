@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: product-api
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      data-source-properties:
+        logServerErrorDetail: false
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  mvc:
+    problemdetails:
+      enabled: true
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+
+server:
+  tomcat:
+    threads:
+      max: 32
+      min-spare: 2
+
+management:
+  endpoints:
+    access:
+      default: none
+    web:
+      exposure:
+        include: health
+      discovery:
+        enabled: false
+  endpoint:
+    health:
+      access: read-only
+      probes:
+        enabled: false
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: ${JWT_ISSUER:product-api}
+    audience: ${JWT_AUDIENCE:product-api}
+    expiration-seconds: ${JWT_EXPIRATION_SECONDS:900}
+  admin:
+    username: ${ADMIN_USERNAME:admin}
+    email: ${ADMIN_EMAIL:admin@example.invalid}
+    password: ${ADMIN_PASSWORD:}

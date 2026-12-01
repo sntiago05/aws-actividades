@@ -1,0 +1,16 @@
+**
+!Dockerfile
+!gradlew
+!build.gradle.kts
+!settings.gradle.kts
+!gradle/
+!gradle/**
+!src/
+!src/main/
+!src/main/**
+**/.env*
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.pem
+**/*.key
