@@ -1,15 +1,11 @@
 spring:
   application:
     name: product-api
+  profiles:
+    active: ${DB_MODE:}
+    default: postgres
   datasource:
-    url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
-    hikari:
-      maximum-pool-size: 5
-      minimum-idle: 1
-      data-source-properties:
-        logServerErrorDetail: false
+    embedded-database-connection: none
   jpa:
     hibernate:
       ddl-auto: validate

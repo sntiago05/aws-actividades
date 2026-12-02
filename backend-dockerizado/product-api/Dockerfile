@@ -9,6 +9,7 @@ RUN --mount=type=cache,target=/root/.gradle ./gradlew --no-daemon bootJar
 
 FROM amazoncorretto:25-headless
 WORKDIR /app
+ENV JAVA_TOOL_OPTIONS="-Xmx256m -XX:+ExitOnOutOfMemoryError"
 COPY --from=build --chown=10001:10001 /workspace/build/libs/product-api.jar /app/product-api.jar
 ADD --chmod=0444 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /app/rds-ca.pem
 USER 10001:10001

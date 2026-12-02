@@ -1,0 +1,6 @@
+{
+  "resources": [
+    { "glob": "db/migration-h2" },
+    { "glob": "db/migration-h2/**" }
+  ]
+}

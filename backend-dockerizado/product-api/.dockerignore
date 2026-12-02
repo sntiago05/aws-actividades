@@ -1,5 +1,6 @@
 **
 !Dockerfile
+!Dockerfile.native
 !gradlew
 !build.gradle.kts
 !settings.gradle.kts

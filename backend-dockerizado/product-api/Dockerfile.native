@@ -1,0 +1,31 @@
+# syntax=docker/dockerfile:1
+FROM ghcr.io/graalvm/native-image-community:25-ol9 AS build
+RUN microdnf install -y findutils && microdnf clean all
+WORKDIR /workspace
+COPY gradlew build.gradle.kts settings.gradle.kts ./
+COPY gradle/ gradle/
+COPY src/main/ src/main/
+ARG DB_MODE=postgres
+RUN --mount=type=cache,target=/root/.gradle DB_MODE="$DB_MODE" ./gradlew --no-daemon nativeCompile
+
+FROM oraclelinux:9-slim
+RUN microdnf install -y zlib && microdnf clean all
+WORKDIR /app
+COPY --from=build --chown=10001:10001 /workspace/build/native/nativeCompile/product-api /app/product-api
+ADD --chmod=0444 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /app/rds-ca.pem
+ARG DB_MODE=postgres
+ENV AOT_DB_MODE=${DB_MODE:-postgres}
+COPY --chmod=0555 <<'SCRIPT' /app/entrypoint
+#!/bin/sh
+set -eu
+profile=${SPRING_PROFILES_ACTIVE:-${DB_MODE:-$AOT_DB_MODE}}
+if [ "$profile" != "$AOT_DB_MODE" ]; then
+  printf 'Esta imagen se compiló para DB_MODE=%s. Recompila para usar %s.\n' "$AOT_DB_MODE" "$profile" >&2
+  exit 1
+fi
+export SPRING_PROFILES_ACTIVE="$AOT_DB_MODE"
+exec /app/product-api "$@"
+SCRIPT
+USER 10001:10001
+EXPOSE 8080
+ENTRYPOINT ["/app/entrypoint"]
